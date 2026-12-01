@@ -259,8 +259,9 @@ app.post('/register', async (req, res) => {
     }
   });
 
-  app.post('/insererPoints', requireToken, (req, res) => {
+  app.post('/insererPoints', (req, res) => {
     const { latitude, longitude } = req.body;
+    console.log(req.body);
     if (!latitude || !longitude) {
       return res.status(400).json({ message: 'Latitude et longitude requises.' });
     }
@@ -292,7 +293,7 @@ app.post('/register', async (req, res) => {
 
   app.use('/leaflet', express.static(path.join(__dirname, 'leaflet')));
 
-  const PORT = process.env.PORT || 3000;
+  const PORT = 3010;
   app.listen(PORT, () => {
     console.log('Server running on port ' + PORT);
   });
