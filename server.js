@@ -259,6 +259,25 @@ app.post('/register', async (req, res) => {
     }
   });
 
+  app.post('/insererPoints', requireToken, (req, res) => {
+    const { latitude, longitude } = req.body;
+    if (!latitude || !longitude) {
+      return res.status(400).json({ message: 'Latitude et longitude requises.' });
+    }
+    connection.query(
+      'INSERT INTO Point (latitude, longitude) VALUES (?, ?)',
+      [latitude, longitude],
+      (err, results) => {
+        if (err) {
+          console.error('Erreur lors de l\'insertion dans la base de données :', err);
+          res.status(500).json({ message: 'Erreur serveur' });
+          return;
+        }
+        res.json({ message: 'Point GPS inséré avec succès !', pointId: results.insertId });
+      }
+    );
+  });
+
   // Récupère les points GPS enregistrés en base de données.
   app.get('/recupererPoints', requireToken, (req, res) => {
     connection.query('SELECT latitude, longitude FROM Point ORDER BY id ASC', (err, results) => {
