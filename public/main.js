@@ -287,10 +287,7 @@ function afficherPointsGPS() {
             L.marker(coord).addTo(pointsLayer);
         });
         map.fitBounds(pointsLayer.getBounds(), { padding: [20, 20], maxZoom: 16 });
-    }).catch(error => {
-        console.error('Erreur lors de la récupération des points GPS :', error);
-        alert(error.message || 'Erreur lors de la récupération des points GPS.');
-    });
+    })
 }
 
 
