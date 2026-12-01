@@ -80,7 +80,7 @@ function afficherEtatConnexion(user) {
         supprBtn.style.display = 'none';
         text.textContent = 'Bienvenue sur notre page d\'inscription';
         changemdpBtn.style.display = 'none';
-       // surpriseButton.style.display = 'none';
+        // surpriseButton.style.display = 'none';
         document.getElementById('map').style.display = 'none';
 
     }
@@ -126,12 +126,12 @@ supprBtn.addEventListener('click', () => {
                 Authorization: `Bearer ${localStorage.getItem('token')}`
             },
         }).then(response => response.json().then(data => ({ response, data })))
-                .then(({ response, data }) => {
+            .then(({ response, data }) => {
                 alert(data.message);
-                    if (response.ok) {
-                        localStorage.removeItem('token');
-                        window.location.reload();
-                    }
+                if (response.ok) {
+                    localStorage.removeItem('token');
+                    window.location.reload();
+                }
             });
     }
 });
@@ -265,11 +265,41 @@ function afficherPointsGPS() {
         }
         return data.points;
     }).then(points => {
+
+        firstPointLatitude = points[points.length-1].latitude;
+        firstPointLongitude = points[points.length-1].longitude;
+
+        console.log(points.length)
+        console.log(points[points.length-1])
+
+        console.log(firstPointLatitude);
+        console.log(firstPointLongitude);
+
+        if (firstPointLatitude != null) {
+            map = L.map('map').setView([firstPointLatitude, firstPointLongitude], 11);
+        } else {
+            map = L.map('map').setView([49.4295, 2.0807], 11);
+        }
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+
+        map.on('click', e => {
+            L.popup().setLatLng(e.latlng).setContent(e.latlng.toString()).openOn(map);
+        });
+
+        console.log(points);
+
+        pointsLayer = L.layerGroup().addTo(map);
         pointsLayer.clearLayers();
         const coords = points.map(point => [
             convertirCoordonneeGPS(point.latitude, 90),
             convertirCoordonneeGPS(point.longitude, 180)
         ]);
+
+
 
         if (coords.some(([latitude, longitude]) =>
             !Number.isFinite(latitude) || !Number.isFinite(longitude)
@@ -286,9 +316,14 @@ function afficherPointsGPS() {
         coords.forEach(coord => {
             L.marker(coord).addTo(pointsLayer);
         });
-        map.fitBounds(pointsLayer.getBounds(), { padding: [20, 20], maxZoom: 16 });
+        //map.fitBounds(pointsLayer.getBounds(), { padding: [20, 20], maxZoom: 16 });
     })
 }
+
+var map;
+var firstPointLatitude;
+var firstPointLongitude;
+
 
 
 // Affiche le formulaire de changement de mot de passe lorsque le bouton est cliqué
@@ -297,14 +332,9 @@ document.getElementById('changemdp').addEventListener('click', () => {
     form.style.display = form.style.display === 'none' ? 'block' : 'none';
 });
 
-const map = L.map('map').setView([49.4295, 2.0807], 11);
-const pointsLayer = L.layerGroup().addTo(map);
 
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-}).addTo(map);
 
-map.on('click', e => {
-    L.popup().setLatLng(e.latlng).setContent(e.latlng.toString()).openOn(map);
-});
+
+var pointsLayer;
+
+
